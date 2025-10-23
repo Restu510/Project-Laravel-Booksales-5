@@ -17,16 +17,6 @@ class AuthorController extends Controller
         ], 200);
     }
 
-    public function show($id)
-    {
-        $author = Author::findOrFail($id);
-
-        return response()->json([
-            'success' => true,
-            'data' => $author
-        ], 200);
-    }
-
     public function store(Request $request)
     {
         $request->validate([
@@ -46,5 +36,46 @@ class AuthorController extends Controller
             'message' => 'Author berhasil ditambahkan!',
             'data' => $author
         ]);
+    }
+
+    public function show($id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        return response()->json($author);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        $request->validate([
+            'name'  => 'required|string|max:255',
+            'photo' => 'nullable|url',
+            'bio'   => 'nullable|string'
+        ]);
+
+        $author->update($request->all());
+        return response()->json(['message' => 'Author berhasil diperbarui', 'data' => $author]);
+    }
+
+    public function destroy($id)
+    {
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json(['message' => 'Author tidak ditemukan'], 404);
+        }
+
+        $author->delete();
+        return response()->json(['message' => 'Author berhasil dihapus']);
     }
 }
